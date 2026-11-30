@@ -257,6 +257,7 @@ interface DataStore {
   updateAnnouncement: (id: string, data: Partial<Announcement>) => void;
   deleteAnnouncement: (id: string) => void;
   markAnnouncementRead: (id: string, userId: string) => void;
+  markAnnouncementAudioPlayed: (id: string, userId: string) => void;
   addAcademicScore: (score: Omit<AcademicScore, 'id' | 'createdAt'>) => void;
   updateAcademicScore: (id: string, data: Partial<AcademicScore>) => void;
   deleteAcademicScore: (id: string) => void;
@@ -393,6 +394,23 @@ export const useDataStore = create<DataStore>()(
         const announcements = state.announcements.map(a =>
           a.id === id && !a.readBy.includes(userId) ? { ...a, readBy: [...a.readBy, userId] } : a
         );
+        localStorage.setItem('ssf_announcements', JSON.stringify(announcements));
+        return { announcements };
+      }),
+      markAnnouncementAudioPlayed: (id, userId) => set(state => {
+        const announcements = state.announcements.map(a => {
+          const playedBy = (a as Announcement & { audioPlayedBy?: string[] }).audioPlayedBy || [];
+
+          if (a.id !== id || playedBy.includes(userId)) {
+            return a;
+          }
+
+          return {
+            ...a,
+            audioPlayedBy: [...playedBy, userId],
+          };
+        });
+
         localStorage.setItem('ssf_announcements', JSON.stringify(announcements));
         return { announcements };
       }),

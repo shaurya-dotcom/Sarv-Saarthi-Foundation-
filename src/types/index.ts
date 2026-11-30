@@ -86,6 +86,7 @@ export interface Announcement {
   isPublished: boolean;
   createdAt: string;
   readBy: string[];
+  audioPlayedBy?: string[];
 }
 
 export interface AcademicScore {
