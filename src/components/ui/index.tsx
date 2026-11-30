@@ -271,6 +271,64 @@ export const AudioPlayer: React.FC<{ src: string; duration?: number }> = ({ src,
   );
 };
 
+// Read Aloud - Browser Native Text-to-Speech
+export const ReadAloudButton: React.FC<{
+  text: string;
+  lang?: string;
+}> = ({ text, lang }) => {
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  const cleanText = text.trim();
+  const isSupported =
+    typeof window !== 'undefined' &&
+    'speechSynthesis' in window;
+
+  const handleReadAloud = () => {
+    if (!isSupported || !cleanText) return;
+
+    // Stop the current speech if already speaking
+    if (isSpeaking) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+      return;
+    }
+
+    // Stop any previous announcement
+    window.speechSynthesis.cancel();
+
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+
+    if (lang) {
+      utterance.lang = lang;
+    }
+
+    utterance.rate = 0.9;
+
+    utterance.onstart = () => setIsSpeaking(true);
+    utterance.onend = () => setIsSpeaking(false);
+    utterance.onerror = () => setIsSpeaking(false);
+
+    window.speechSynthesis.speak(utterance);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleReadAloud}
+      disabled={!cleanText || !isSupported}
+      aria-pressed={isSpeaking}
+      className="inline-flex items-center gap-2 px-3 py-1.5 text-xs font-medium rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+    >
+      <span aria-hidden="true">
+        {isSpeaking ? '■' : '▶'}
+      </span>
+      {isSpeaking ? 'Stop Reading' : 'Read Aloud'}
+    </button>
+  );
+};
+
+
+
 
 // Voice Recorder
 export type RecorderState = 'idle' | 'recording' | 'paused' | 'stopped' | 'accepted';

@@ -8,6 +8,7 @@ import {
   ConfirmDialog,
   EmptyState,
   AudioPlayer,
+  ReadAloudButton,
   VoiceRecorder,
   SearchInput,
   Select,
@@ -472,9 +473,25 @@ export const AdminAnnouncements: React.FC = () => {
                       {new Date(ann.publishedAt).toLocaleDateString()}
                     </span>
                   </div>
-                  <h3 className="text-base font-semibold text-gray-900 mb-1">{ann.title}</h3>
-                  {ann.message && <p className="text-sm text-gray-600 mb-3">{ann.message}</p>}
-                  {ann.audioUrl && <AudioPlayer src={ann.audioUrl} duration={ann.audioDuration} />}
+                  <h3 className="text-base font-semibold text-gray-900 mb-1">
+                    {ann.title}
+                  </h3>
+                  {ann.message && (
+                    <div className="mb-3">
+                      <p className="text-sm text-gray-600 mb-2">
+                        {ann.message}
+                      </p>
+                      <ReadAloudButton
+                        text={`${ann.title}. ${ann.message}`}
+                      />
+                    </div>
+                  )}
+                  {ann.audioUrl && (
+                    <AudioPlayer
+                      src={ann.audioUrl}
+                      duration={ann.audioDuration}
+                    />
+                  )}
                   <div className="flex flex-wrap items-center gap-4 mt-2 text-xs text-gray-500">
                     <span className="flex items-center gap-1">
                       <Users size={12} /> Target: {getTargetSummary(ann)}

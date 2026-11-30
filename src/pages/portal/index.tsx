@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useDataStore, useAuthStore } from '../../store';
-import { Card, Badge, StatCard, AudioPlayer, EmptyState } from '../../components/ui';
+import { Card, Badge, StatCard, AudioPlayer, ReadAloudButton, EmptyState } from '../../components/ui';
 import { Users, ClipboardCheck, BookOpen, Award, Megaphone, UserCircle } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
 import type { Announcement, User, Teacher, Class } from '../../types';
@@ -98,8 +98,17 @@ export const PortalDashboard: React.FC = () => {
                 <span className="text-xs text-gray-400">{new Date(a.publishedAt).toLocaleDateString()}</span>
               </div>
               <p className="text-sm font-medium text-gray-900">{a.title}</p>
-              <p className="text-xs text-gray-600 mt-1">{a.message}</p>
-              {a.audioUrl && <div className="mt-2"><AudioPlayer src={a.audioUrl} duration={a.audioDuration} /></div>}
+              {a.message && <p className="text-xs text-gray-600 mt-1">{a.message}</p>}
+              {(a.title || a.message) && (
+                <div className="mt-2">
+                  <ReadAloudButton text={`${a.title}. ${a.message}`} />
+                </div>
+              )}
+              {a.audioUrl && (
+                <div className="mt-2">
+                  <AudioPlayer src={a.audioUrl} duration={a.audioDuration} />
+                </div>
+              )}
             </div>
           ))}
           {recentAnnouncements.length === 0 && (
@@ -189,7 +198,12 @@ export const PortalAnnouncements: React.FC = () => {
                 <span className="text-xs text-gray-400 ml-auto">{new Date(ann.publishedAt).toLocaleDateString()}</span>
               </div>
               <h3 className="text-base font-semibold text-gray-900 mb-1">{ann.title}</h3>
-              <p className="text-sm text-gray-600">{ann.message}</p>
+              {ann.message && <p className="text-sm text-gray-600">{ann.message}</p>}
+              {(ann.title || ann.message) && (
+                <div className="mt-2" onClick={() => handleRead(ann.id)}>
+                  <ReadAloudButton text={`${ann.title}. ${ann.message}`} />
+                </div>
+              )}
               {ann.audioUrl && (
                 <div className="mt-3" onClick={() => handleRead(ann.id)}>
                   <AudioPlayer src={ann.audioUrl} duration={ann.audioDuration} />
