@@ -1,10 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { useDataStore, useToastStore } from '../../store';
 import { Card, Button, Badge, Modal, ConfirmDialog, SearchInput, Select, Pagination, EmptyState } from '../../components/ui';
-import { Plus, Edit2, Trash2, Eye, Download, Users } from 'lucide-react';
+import { Plus, Edit2, Trash2, Download, Users } from 'lucide-react';
 import type { Student } from '../../types';
+import { useNavigate } from 'react-router-dom';
 
 export const AdminStudents: React.FC = () => {
+  const navigate = useNavigate();
   const { students, classes, addStudent, updateStudent, deleteStudent } = useDataStore();
   const { addToast } = useToastStore();
   const [search, setSearch] = useState('');
@@ -98,8 +100,12 @@ export const AdminStudents: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-gray-50">
               {paginated.map(s => (
-                <tr key={s.id} className="hover:bg-gray-50/50 transition-colors">
-                  <td className="px-4 py-3 font-mono text-xs text-gray-500">{s.studentId}</td>
+                <tr 
+                  key={s.id} 
+                  onClick={() => navigate(`/admin/students/${s.id}`)}
+                  className="hover:bg-gray-50/70 cursor-pointer transition-colors"
+                >
+                  <td className="px-4 py-3 font-mono text-xs text-indigo-600 font-medium">{s.studentId}</td>
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-3">
                       <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-semibold text-xs">{s.name.charAt(0)}</div>
@@ -110,7 +116,7 @@ export const AdminStudents: React.FC = () => {
                   <td className="px-4 py-3 text-gray-600 hidden lg:table-cell">{s.guardianName}</td>
                   <td className="px-4 py-3 text-gray-600 hidden xl:table-cell">{s.guardianPhone}</td>
                   <td className="px-4 py-3"><Badge variant={s.status === 'active' ? 'success' : s.status === 'graduated' ? 'info' : 'warning'}>{s.status}</Badge></td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3" onClick={e => e.stopPropagation()}>
                     <div className="flex items-center justify-end gap-1">
                       <button onClick={() => openEdit(s)} className="p-1.5 hover:bg-blue-50 rounded-lg text-blue-600"><Edit2 size={15} /></button>
                       <button onClick={() => setShowDelete(s.id)} className="p-1.5 hover:bg-red-50 rounded-lg text-red-600"><Trash2 size={15} /></button>

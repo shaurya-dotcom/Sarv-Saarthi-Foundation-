@@ -3,7 +3,7 @@ import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuthStore, useDataStore } from '../../store';
 import {
   LayoutDashboard, Users, UserCheck, School, ClipboardCheck, Megaphone,
-  Utensils, BarChart3, Settings, LogOut, Menu, X, ChevronDown, Bell,
+  BarChart3, Settings, LogOut, Menu, X, ChevronDown, Bell,
   GraduationCap, BookOpen, CalendarDays, UserCircle, Mic
 } from 'lucide-react';
 
@@ -16,7 +16,6 @@ const adminNav: NavItem[] = [
   { label: 'Classes', path: '/admin/classes', icon: <School size={20} /> },
   { label: 'Attendance', path: '/admin/attendance', icon: <ClipboardCheck size={20} /> },
   { label: 'Announcements', path: '/admin/announcements', icon: <Megaphone size={20} /> },
-  { label: 'Meals', path: '/admin/meals', icon: <Utensils size={20} /> },
   { label: 'Reports', path: '/admin/reports', icon: <BarChart3 size={20} /> },
   { label: 'Settings', path: '/admin/settings', icon: <Settings size={20} /> },
 ];

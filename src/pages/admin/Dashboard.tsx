@@ -2,13 +2,13 @@ import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDataStore } from '../../store';
 import { StatCard, Card, Badge } from '../../components/ui';
-import { Users, ClipboardCheck, Utensils, School, Plus, Megaphone, UserPlus, Download, TrendingUp, AlertTriangle } from 'lucide-react';
+import { Users, ClipboardCheck, School, Plus, Megaphone, UserPlus, Download, TrendingUp, AlertTriangle } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from 'recharts';
 
 const COLORS = ['#6366f1', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981'];
 
 export const AdminDashboard: React.FC = () => {
-  const { students, teachers, classes, attendance, announcements, meals } = useDataStore();
+  const { students, teachers, classes, attendance, announcements } = useDataStore();
   const navigate = useNavigate();
 
   const today = new Date().toISOString().split('T')[0];
@@ -16,7 +16,6 @@ export const AdminDashboard: React.FC = () => {
   const todayAttendance = attendance.filter(a => a.date === today);
   const presentToday = todayAttendance.filter(a => a.status === 'present' || a.status === 'late').length;
   const attendanceRate = todayAttendance.length > 0 ? Math.round((presentToday / todayAttendance.length) * 100) : 0;
-  const todayMeals = meals.filter(m => m.date === today).reduce((sum, m) => sum + m.mealCount, 0);
   const activeClasses = classes.filter(c => c.isActive).length;
 
   // Attendance trend (last 7 days)
@@ -69,11 +68,10 @@ export const AdminDashboard: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* KPI Cards (Updated to 3 columns to match remaining cards nicely) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <StatCard title="Total Enrolled Scholars" value={activeStudents} icon={<Users size={22} />} color="indigo" trend="+5 this month" />
         <StatCard title="Attendance Rate" value={`${attendanceRate}%`} icon={<ClipboardCheck size={22} />} color="green" />
-        <StatCard title="Daily Meal Count" value={todayMeals} icon={<Utensils size={22} />} color="yellow" />
         <StatCard title="Active Classes" value={activeClasses} icon={<School size={22} />} color="blue" />
       </div>
 

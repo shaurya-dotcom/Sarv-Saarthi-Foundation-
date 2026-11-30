@@ -3,87 +3,100 @@ import { persist } from 'zustand/middleware';
 import type { User, Student, Teacher, Class, Attendance, Announcement, AcademicScore, Milestone, MealRecord, AttendanceStatus, Toast } from '../types';
 import { v4 as uuidv4 } from 'uuid';
 
-// Seed Data
-const seedUsers: User[] = [
-  { id: '1', name: 'Rajesh Kumar', email: 'admin@saarthi.org', password: 'admin123', role: 'SUPER_ADMIN', phone: '9876543210', isActive: true, createdAt: '2024-01-01', updatedAt: '2024-01-01' },
-  { id: '2', name: 'Priya Sharma', email: 'priya@saarthi.org', password: 'admin123', role: 'ADMIN', phone: '9876543211', isActive: true, createdAt: '2024-01-02', updatedAt: '2024-01-02' },
-  { id: '3', name: 'Amit Verma', email: 'amit@saarthi.org', password: 'admin123', role: 'ADMIN', phone: '9876543212', isActive: true, createdAt: '2024-01-03', updatedAt: '2024-01-03' },
-  { id: '4', name: 'Sunita Devi', email: 'sunita@saarthi.org', password: 'teacher123', role: 'TEACHER', phone: '9876543213', isActive: true, createdAt: '2024-01-04', updatedAt: '2024-01-04' },
-  { id: '5', name: 'Ramesh Singh', email: 'ramesh@saarthi.org', password: 'teacher123', role: 'TEACHER', phone: '9876543214', isActive: true, createdAt: '2024-01-05', updatedAt: '2024-01-05' },
-  { id: '6', name: 'Kavita Joshi', email: 'kavita@saarthi.org', password: 'teacher123', role: 'TEACHER', phone: '9876543215', isActive: true, createdAt: '2024-01-06', updatedAt: '2024-01-06' },
-  { id: '7', name: 'Mohan Lal', email: 'mohan@saarthi.org', password: 'teacher123', role: 'TEACHER', phone: '9876543216', isActive: true, createdAt: '2024-01-07', updatedAt: '2024-01-07' },
-  { id: '8', name: 'Geeta Rani', email: 'geeta@saarthi.org', password: 'teacher123', role: 'TEACHER', phone: '9876543217', isActive: true, createdAt: '2024-01-08', updatedAt: '2024-01-08' },
-];
+const DATA_VERSION = 'ssf_v3_sarjana';
 
-const indianFirstNames = ['Aarav', 'Vivaan', 'Aditya', 'Vihaan', 'Arjun', 'Sai', 'Reyansh', 'Ayaan', 'Krishna', 'Ishaan', 'Ananya', 'Diya', 'Myra', 'Sara', 'Aadhya', 'Anika', 'Pari', 'Navya', 'Riya', 'Kiara', 'Rohan', 'Karan', 'Rahul', 'Neha', 'Pooja', 'Aisha', 'Zara', 'Meera', 'Lakshmi', 'Divya', 'Vikram', 'Suresh', 'Deepak', 'Sanjay', 'Ravi', 'Manish', 'Akash', 'Nikhil', 'Pranav', 'Harsh', 'Tanvi', 'Shreya', 'Swati', 'Anjali', 'Pallavi', 'Kavya', 'Ishita', 'Nisha', 'Ritu', 'Simran'];
-const indianLastNames = ['Sharma', 'Verma', 'Gupta', 'Singh', 'Kumar', 'Patel', 'Joshi', 'Mishra', 'Yadav', 'Chauhan', 'Thakur', 'Rajput', 'Pandey', 'Tiwari', 'Dubey', 'Shukla', 'Agarwal', 'Jain', 'Mehta', 'Kapoor'];
+const seedUsers: User[] = [
+  { id: '1', name: 'Sarjana Pandey', email: 'admin@saarthi.org', password: 'admin123', role: 'SUPER_ADMIN', phone: '9876543210', isActive: true, createdAt: '2026-04-01', updatedAt: '2026-04-01' },
+  { id: '9', name: 'Nishant Matai', email: 'nishant.matai@saarthi.org', password: 'teacher123', role: 'TEACHER', phone: '9876543218', isActive: true, createdAt: '2026-04-01', updatedAt: '2026-04-01' },
+];
 
 const seedClasses: Class[] = [
-  { id: 'c1', name: 'Class 6', section: 'A', academicYear: '2024-25', teacherIds: ['4'], studentIds: [], isActive: true, createdAt: '2024-06-01' },
-  { id: 'c2', name: 'Class 7', section: 'A', academicYear: '2024-25', teacherIds: ['5'], studentIds: [], isActive: true, createdAt: '2024-06-01' },
-  { id: 'c3', name: 'Class 8', section: 'A', academicYear: '2024-25', teacherIds: ['6'], studentIds: [], isActive: true, createdAt: '2024-06-01' },
-  { id: 'c4', name: 'Class 9', section: 'A', academicYear: '2024-25', teacherIds: ['7'], studentIds: [], isActive: true, createdAt: '2024-06-01' },
-  { id: 'c5', name: 'Class 10', section: 'A', academicYear: '2024-25', teacherIds: ['8'], studentIds: [], isActive: true, createdAt: '2024-06-01' },
+  { id: 'c1', name: 'Class 1', section: 'A', academicYear: '2026-27', teacherIds: ['9'], studentIds: [], isActive: true, createdAt: '2026-04-01' },
 ];
 
-const seedStudents: Student[] = Array.from({ length: 50 }, (_, i) => {
-  const firstName = indianFirstNames[i % indianFirstNames.length];
-  const lastName = indianLastNames[i % indianLastNames.length];
-  const classIdx = i % 5;
-  return {
-    id: `s${i + 1}`,
-    studentId: `SSF2024${String(i + 1).padStart(3, '0')}`,
-    name: `${firstName} ${lastName}`,
-    dateOfBirth: `20${10 + (i % 4)}-${String((i % 12) + 1).padStart(2, '0')}-${String((i % 28) + 1).padStart(2, '0')}`,
-    gender: i % 2 === 0 ? 'Male' : 'Female',
-    classId: seedClasses[classIdx].id,
-    section: 'A',
-    guardianId: `p${i + 1}`,
-    guardianName: `${indianFirstNames[(i + 20) % indianFirstNames.length]} ${lastName}`,
-    guardianPhone: `98${String(76543210 + i).slice(0, 8)}`,
-    address: `Ward ${i + 1}, Varanasi, UP`,
-    enrollmentDate: '2024-04-01',
-    profileImage: '',
-    status: 'active' as const,
-    createdAt: '2024-04-01',
-    updatedAt: '2024-04-01',
-  };
-});
+const rawClass1Data: Array<{ name: string; gender: 'Male' | 'Female'; phone: string }> = [
+  { name: 'Alok', gender: 'Male', phone: '9899317617' },
+  { name: 'Aneesh', gender: 'Male', phone: '7879179566' },
+  { name: 'Arjun', gender: 'Male', phone: '9560813425' },
+  { name: 'Avnika', gender: 'Female', phone: '8368217689' },
+  { name: 'Bikas', gender: 'Male', phone: '8368318644' },
+  { name: 'Dashrath', gender: 'Male', phone: '9202872773' },
+  { name: 'Dev', gender: 'Male', phone: '8882427947' },
+  { name: 'Divyanshi', gender: 'Female', phone: '9399436992' },
+  { name: 'Farima', gender: 'Female', phone: '9564266500' },
+  { name: 'Kavya', gender: 'Female', phone: '9319504408' },
+  { name: 'Luvkush', gender: 'Male', phone: '8595901207' },
+  { name: 'Mayank', gender: 'Male', phone: '7291932209' },
+  { name: 'Natasha', gender: 'Female', phone: '8595280626' },
+  { name: 'Nandini', gender: 'Female', phone: '9650526949' },
+  { name: 'Premlal', gender: 'Male', phone: '8810364426' },
+  { name: 'Rahat', gender: 'Male', phone: '9593827488' },
+  { name: 'Rahat Alam', gender: 'Male', phone: '8860722726' },
+  { name: 'Raj', gender: 'Male', phone: '7804836585' },
+  { name: 'Riya', gender: 'Female', phone: '8517882049' },
+  { name: 'Rohan', gender: 'Male', phone: '9667025213' },
+  { name: 'Rohit', gender: 'Male', phone: '9310313033' },
+  { name: 'Sarfaraz', gender: 'Male', phone: '9650276019' },
+  { name: 'Sharmila', gender: 'Female', phone: '9289231783' },
+  { name: 'Umesh', gender: 'Male', phone: '8815281270' },
+];
 
-// Assign students to classes
-seedClasses.forEach((cls, idx) => {
+const seedStudents: Student[] = rawClass1Data.map((item, idx) => ({
+  id: `s-c1-${idx + 1}`,
+  studentId: `SSF2026C1${String(idx + 1).padStart(3, '0')}`,
+  name: item.name,
+  dateOfBirth: '2019-05-15',
+  gender: item.gender,
+  classId: 'c1',
+  section: 'A',
+  guardianId: `p-c1-${idx + 1}`,
+  guardianName: `Parent of ${item.name}`,
+  guardianPhone: item.phone,
+  address: 'Sector 47, Gurugram, Haryana',
+  enrollmentDate: '2026-04-01',
+  profileImage: '',
+  status: 'active' as const,
+  createdAt: '2026-04-01',
+  updatedAt: '2026-04-01',
+}));
+
+seedClasses.forEach((cls) => {
   cls.studentIds = seedStudents.filter(s => s.classId === cls.id).map(s => s.id);
 });
 
 const seedTeachers: Teacher[] = [
-  { id: 't1', userId: '4', employeeId: 'EMP001', name: 'Sunita Devi', phone: '9876543213', assignedClassIds: ['c1'], subjects: ['Mathematics', 'Science'], createdAt: '2024-01-04' },
-  { id: 't2', userId: '5', employeeId: 'EMP002', name: 'Ramesh Singh', phone: '9876543214', assignedClassIds: ['c2'], subjects: ['English', 'Hindi'], createdAt: '2024-01-05' },
-  { id: 't3', userId: '6', employeeId: 'EMP003', name: 'Kavita Joshi', phone: '9876543215', assignedClassIds: ['c3'], subjects: ['Social Science', 'Sanskrit'], createdAt: '2024-01-06' },
-  { id: 't4', userId: '7', employeeId: 'EMP004', name: 'Mohan Lal', phone: '9876543216', assignedClassIds: ['c4'], subjects: ['Mathematics', 'Physics'], createdAt: '2024-01-07' },
-  { id: 't5', userId: '8', employeeId: 'EMP005', name: 'Geeta Rani', phone: '9876543217', assignedClassIds: ['c5'], subjects: ['Chemistry', 'Biology'], createdAt: '2024-01-08' },
+  {
+    id: 't-nishant',
+    userId: '9',
+    employeeId: 'SSF-FAC-001',
+    name: 'Nishant Matai',
+    phone: '9876543218',
+    assignedClassIds: ['c1'],
+    subjects: ['Hindi', 'English', 'Math'],
+    createdAt: '2026-04-01',
+  },
 ];
 
-// Generate attendance for last 30 days
 const generateAttendance = (): Attendance[] => {
   const records: Attendance[] = [];
   const statuses: AttendanceStatus[] = ['present', 'absent', 'late', 'excused'];
   const today = new Date();
-  
+
   for (let d = 0; d < 30; d++) {
     const date = new Date(today);
     date.setDate(date.getDate() - d);
-    if (date.getDay() === 0) continue; // Skip Sundays
-    
+    if (date.getDay() === 0) continue;
+
     seedStudents.forEach(student => {
       const rand = Math.random();
-      const status: AttendanceStatus = rand < 0.75 ? 'present' : rand < 0.9 ? 'absent' : rand < 0.95 ? 'late' : 'excused';
+      const status: AttendanceStatus = rand < 0.8 ? 'present' : rand < 0.9 ? 'absent' : rand < 0.96 ? 'late' : 'excused';
       records.push({
         id: uuidv4(),
         studentId: student.id,
         classId: student.classId,
         date: date.toISOString().split('T')[0],
         status,
-        markedBy: seedTeachers.find(t => t.assignedClassIds.includes(student.classId))?.userId || '4',
+        markedBy: '9',
         markedAt: date.toISOString(),
         notes: '',
       });
@@ -93,16 +106,27 @@ const generateAttendance = (): Attendance[] => {
 };
 
 const seedAnnouncements: Announcement[] = [
-  { id: 'a1', title: 'Republic Day Celebration', message: 'All students are requested to attend the Republic Day celebration on 26th January. Cultural programs will be organized.', type: 'text', category: 'event', audioUrl: '', audioDuration: 0, targetType: 'all', targetClassIds: [], targetStudentIds: [], createdBy: '1', publishedAt: '2024-12-20', isPublished: true, createdAt: '2024-12-20', readBy: [] },
-  { id: 'a2', title: 'Mid-term Exam Schedule', message: 'Mid-term examinations will commence from 15th February. Students should prepare accordingly. Detailed schedule will be shared soon.', type: 'text', category: 'exam', audioUrl: '', audioDuration: 0, targetType: 'all', targetClassIds: [], targetStudentIds: [], createdBy: '2', publishedAt: '2024-12-18', isPublished: true, createdAt: '2024-12-18', readBy: [] },
-  { id: 'a3', title: 'Holiday Notice - Winter Break', message: 'School will remain closed from 28th December to 2nd January for winter break. Classes resume on 3rd January.', type: 'text', category: 'holiday', audioUrl: '', audioDuration: 0, targetType: 'all', targetClassIds: [], targetStudentIds: [], createdBy: '1', publishedAt: '2024-12-15', isPublished: true, createdAt: '2024-12-15', readBy: [] },
-  { id: 'a4', title: 'Parent-Teacher Meeting', message: 'PTM scheduled for Saturday 22nd December. Parents are requested to attend to discuss their ward\'s progress.', type: 'text_voice', category: 'parent_meeting', audioUrl: '', audioDuration: 45, targetType: 'parent', targetClassIds: [], targetStudentIds: [], createdBy: '2', publishedAt: '2024-12-10', isPublished: true, createdAt: '2024-12-10', readBy: [] },
-  { id: 'a5', title: 'Science Exhibition', message: 'Annual Science Exhibition will be held on 10th January. Students from Class 8-10 must participate with innovative projects.', type: 'text', category: 'event', audioUrl: '', audioDuration: 0, targetType: 'class', targetClassIds: ['c3', 'c4', 'c5'], targetStudentIds: [], createdBy: '6', publishedAt: '2024-12-08', isPublished: true, createdAt: '2024-12-08', readBy: [] },
-  { id: 'a6', title: 'Mathematics Homework', message: 'Complete exercises 5.1 to 5.4 from NCERT textbook. Submit by Monday.', type: 'text', category: 'homework', audioUrl: '', audioDuration: 0, targetType: 'class', targetClassIds: ['c1'], targetStudentIds: [], createdBy: '4', publishedAt: '2024-12-22', isPublished: true, createdAt: '2024-12-22', readBy: [] },
+  {
+    id: 'a1',
+    title: 'Class 1 Foundation Schedule',
+    message: 'Class 1 A classes led by Nishant Matai cover Hindi, English, and Math.',
+    type: 'text',
+    category: 'event',
+    audioUrl: '',
+    audioDuration: 0,
+    targetType: 'class',
+    targetClassIds: ['c1'],
+    targetStudentIds: [],
+    createdBy: '9',
+    publishedAt: '2026-11-20',
+    isPublished: true,
+    createdAt: '2026-11-20',
+    readBy: [],
+  },
 ];
 
 const seedAcademicScores: AcademicScore[] = [];
-const subjects = ['Mathematics', 'Science', 'English', 'Hindi', 'Social Science'];
+const subjects = ['Hindi', 'English', 'Math'];
 const exams = ['Unit Test 1', 'Mid Term', 'Unit Test 2'];
 
 seedStudents.forEach(student => {
@@ -113,52 +137,46 @@ seedStudents.forEach(student => {
         studentId: student.id,
         subject,
         examName: exam,
-        marksObtained: Math.floor(Math.random() * 40) + 50,
+        marksObtained: Math.floor(Math.random() * 35) + 60,
         maximumMarks: 100,
-        examDate: `2024-${String(6 + ei * 3).padStart(2, '0')}-15`,
-        enteredBy: seedTeachers.find(t => t.assignedClassIds.includes(student.classId))?.userId || '4',
-        createdAt: '2024-06-15',
+        examDate: `2026-${String(6 + ei * 2).padStart(2, '0')}-15`,
+        enteredBy: '9',
+        createdAt: '2026-06-15',
       });
     });
   });
 });
 
-const milestoneTypes = ['Enrollment', 'Health Camp', 'Academic Assessment', 'Parent Meeting', 'Scholarship', 'Achievement', 'Counselling'];
-const seedMilestones: Milestone[] = seedStudents.slice(0, 20).flatMap(student => 
-  milestoneTypes.slice(0, Math.floor(Math.random() * 4) + 2).map((type, i) => ({
-    id: uuidv4(),
-    studentId: student.id,
-    type,
-    title: `${type} - ${student.name}`,
-    description: `Successfully completed ${type.toLowerCase()} activity.`,
-    date: `2024-${String(4 + i).padStart(2, '0')}-${String(Math.floor(Math.random() * 28) + 1).padStart(2, '0')}`,
-    createdBy: '1',
-    createdAt: '2024-06-01',
-  }))
-);
+const seedMilestones: Milestone[] = seedStudents.map(student => ({
+  id: uuidv4(),
+  studentId: student.id,
+  type: 'Enrollment',
+  title: `Class 1 Enrollment - ${student.name}`,
+  description: 'Enrolled in Sarv Saarthi Foundation Class 1 A under Nishant Matai.',
+  date: '2026-04-01',
+  createdBy: '9',
+  createdAt: '2026-04-01',
+}));
 
 const generateMealRecords = (): MealRecord[] => {
   const records: MealRecord[] = [];
   const today = new Date();
-  for (let d = 0; d < 30; d++) {
+  for (let d = 0; d < 14; d++) {
     const date = new Date(today);
     date.setDate(date.getDate() - d);
     if (date.getDay() === 0) continue;
-    seedClasses.forEach(cls => {
-      records.push({
-        id: uuidv4(),
-        date: date.toISOString().split('T')[0],
-        classId: cls.id,
-        mealCount: Math.floor(Math.random() * 5) + 6,
-        recordedBy: '4',
-        createdAt: date.toISOString(),
-      });
+    records.push({
+      id: uuidv4(),
+      date: date.toISOString().split('T')[0],
+      classId: 'c1',
+      mealCount: 24,
+      recordedBy: '9',
+      createdAt: date.toISOString(),
     });
   }
   return records;
 };
 
-// Auth Store
 interface AuthStore {
   user: User | null;
   isAuthenticated: boolean;
@@ -196,7 +214,6 @@ export const useAuthStore = create<AuthStore>()(
   )
 );
 
-// Toast Store
 interface ToastStore {
   toasts: Toast[];
   addToast: (message: string, type: Toast['type']) => void;
@@ -213,7 +230,6 @@ export const useToastStore = create<ToastStore>((set) => ({
   removeToast: (id) => set(state => ({ toasts: state.toasts.filter(t => t.id !== id) })),
 }));
 
-// Data Store
 interface DataStore {
   users: User[];
   students: Student[];
@@ -226,35 +242,27 @@ interface DataStore {
   meals: MealRecord[];
   initialized: boolean;
   initializeData: () => void;
-  // Student CRUD
   addStudent: (student: Omit<Student, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateStudent: (id: string, data: Partial<Student>) => void;
   deleteStudent: (id: string) => void;
-  // Teacher CRUD
   addTeacher: (teacher: Omit<Teacher, 'id' | 'createdAt'>) => void;
   updateTeacher: (id: string, data: Partial<Teacher>) => void;
   deleteTeacher: (id: string) => void;
-  // Class CRUD
   addClass: (cls: Omit<Class, 'id' | 'createdAt'>) => void;
   updateClass: (id: string, data: Partial<Class>) => void;
   deleteClass: (id: string) => void;
-  // Attendance
   markAttendance: (records: Omit<Attendance, 'id' | 'markedAt'>[]) => void;
   updateAttendance: (id: string, data: Partial<Attendance>) => void;
-  // Announcements
   addAnnouncement: (ann: Omit<Announcement, 'id' | 'createdAt' | 'readBy'>) => void;
   updateAnnouncement: (id: string, data: Partial<Announcement>) => void;
   deleteAnnouncement: (id: string) => void;
   markAnnouncementRead: (id: string, userId: string) => void;
-  // Academic
   addAcademicScore: (score: Omit<AcademicScore, 'id' | 'createdAt'>) => void;
   updateAcademicScore: (id: string, data: Partial<AcademicScore>) => void;
   deleteAcademicScore: (id: string) => void;
-  // Milestones
   addMilestone: (ms: Omit<Milestone, 'id' | 'createdAt'>) => void;
   updateMilestone: (id: string, data: Partial<Milestone>) => void;
   deleteMilestone: (id: string) => void;
-  // Meals
   addMealRecord: (meal: Omit<MealRecord, 'id' | 'createdAt'>) => void;
   updateMealRecord: (id: string, data: Partial<MealRecord>) => void;
   deleteMealRecord: (id: string) => void;
@@ -273,10 +281,10 @@ export const useDataStore = create<DataStore>()(
       milestones: [],
       meals: [],
       initialized: false,
-      
+
       initializeData: () => {
-        const isInit = localStorage.getItem('ssf_data_initialized');
-        if (!isInit) {
+        const currentVersion = localStorage.getItem('ssf_data_version');
+        if (currentVersion !== DATA_VERSION) {
           localStorage.setItem('ssf_users', JSON.stringify(seedUsers));
           localStorage.setItem('ssf_students', JSON.stringify(seedStudents));
           localStorage.setItem('ssf_teachers', JSON.stringify(seedTeachers));
@@ -286,7 +294,7 @@ export const useDataStore = create<DataStore>()(
           localStorage.setItem('ssf_academic_scores', JSON.stringify(seedAcademicScores));
           localStorage.setItem('ssf_milestones', JSON.stringify(seedMilestones));
           localStorage.setItem('ssf_meals', JSON.stringify(generateMealRecords()));
-          localStorage.setItem('ssf_data_initialized', 'true');
+          localStorage.setItem('ssf_data_version', DATA_VERSION);
         }
         set({
           users: JSON.parse(localStorage.getItem('ssf_users') || '[]'),
@@ -382,11 +390,12 @@ export const useDataStore = create<DataStore>()(
         return { announcements };
       }),
       markAnnouncementRead: (id, userId) => set(state => {
-        const announcements = state.announcements.map(a => a.id === id ? { ...a, readBy: [...a.readBy, userId] } : a);
+        const announcements = state.announcements.map(a =>
+          a.id === id && !a.readBy.includes(userId) ? { ...a, readBy: [...a.readBy, userId] } : a
+        );
         localStorage.setItem('ssf_announcements', JSON.stringify(announcements));
         return { announcements };
       }),
-
       addAcademicScore: (score) => set(state => {
         const newScore = { ...score, id: uuidv4(), createdAt: new Date().toISOString() };
         const academicScores = [...state.academicScores, newScore];

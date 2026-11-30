@@ -101,8 +101,8 @@ export const LoginPage: React.FC = () => {
               <button onClick={() => { setEmail('admin@saarthi.org'); setPassword('admin123'); }} className="w-full text-left px-3 py-2 bg-gray-50 rounded-lg text-xs hover:bg-gray-100 transition-colors">
                 <span className="font-medium text-gray-700">Super Admin:</span> <span className="text-gray-500">admin@saarthi.org / admin123</span>
               </button>
-              <button onClick={() => { setEmail('sunita@saarthi.org'); setPassword('teacher123'); }} className="w-full text-left px-3 py-2 bg-gray-50 rounded-lg text-xs hover:bg-gray-100 transition-colors">
-                <span className="font-medium text-gray-700">Teacher:</span> <span className="text-gray-500">sunita@saarthi.org / teacher123</span>
+              <button onClick={() => { setEmail('nishant.matai@saarthi.org'); setPassword('teacher123'); }} className="w-full text-left px-3 py-2 bg-gray-50 rounded-lg text-xs hover:bg-gray-100 transition-colors">
+                <span className="font-medium text-gray-700">Teacher:</span> <span className="text-gray-500">nishant.matai@saarthi.org/ teacher123</span>
               </button>
             </div>
           </div>

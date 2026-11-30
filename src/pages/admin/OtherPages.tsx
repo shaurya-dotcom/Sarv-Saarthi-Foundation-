@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useDataStore, useAuthStore, useToastStore } from '../../store';
 import { Card, Button, Badge, Modal, ConfirmDialog, SearchInput, EmptyState } from '../../components/ui';
-import { Plus, Edit2, Trash2, UserCheck, Users, School, Utensils, BarChart3, Settings as SettingsIcon, Download } from 'lucide-react';
+import { Plus, Edit2, Trash2, UserCheck, Users, School, BarChart3, Settings as SettingsIcon, Download } from 'lucide-react';
 
 // TEACHERS PAGE
 export const AdminTeachers: React.FC = () => {
@@ -128,76 +128,6 @@ export const AdminClasses: React.FC = () => {
         <div className="flex justify-end gap-3 mt-6"><Button variant="secondary" onClick={() => setShowModal(false)}>Cancel</Button><Button onClick={handleSave}>{editId ? 'Update' : 'Create'}</Button></div>
       </Modal>
       <ConfirmDialog isOpen={!!showDelete} onClose={() => setShowDelete(null)} onConfirm={() => { if (showDelete) { deleteClass(showDelete); addToast('Class deleted', 'success'); } }} title="Delete Class" message="Are you sure?" />
-    </div>
-  );
-};
-
-// MEALS PAGE
-export const AdminMeals: React.FC = () => {
-  const { meals, classes, addMealRecord, deleteMealRecord } = useDataStore();
-  const { user } = useAuthStore();
-  const { addToast } = useToastStore();
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
-  const [form, setForm] = useState({ classId: '', mealCount: 0 });
-
-  const todayMeals = meals.filter(m => m.date === date);
-  const totalMeals = todayMeals.reduce((sum, m) => sum + m.mealCount, 0);
-
-  const handleAdd = () => {
-    if (!form.classId || form.mealCount <= 0) { addToast('Select class and enter count', 'error'); return; }
-    addMealRecord({ date, classId: form.classId, mealCount: form.mealCount, recordedBy: user?.id || '' });
-    addToast('Meal record added', 'success');
-    setForm({ classId: '', mealCount: 0 });
-  };
-
-  const exportCSV = () => {
-    const headers = 'Date,Class,Meal Count\n';
-    const rows = todayMeals.map(m => `${m.date},${classes.find(c => c.id === m.classId)?.name || ''},${m.mealCount}`).join('\n');
-    const blob = new Blob([headers + rows], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a'); a.href = url; a.download = `meals_${date}.csv`; a.click();
-    addToast('Exported successfully', 'success');
-  };
-
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div><h1 className="text-xl font-bold text-gray-900">Meal Management</h1><p className="text-sm text-gray-500">Record and track daily meals</p></div>
-        <Button variant="secondary" onClick={exportCSV}><Download size={16} /> Export</Button>
-      </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="p-4 text-center"><p className="text-xs text-gray-500">Total Meals Today</p><p className="text-3xl font-bold text-indigo-600">{totalMeals}</p></Card>
-        <Card className="p-4 text-center"><p className="text-xs text-gray-500">Classes Served</p><p className="text-3xl font-bold text-green-600">{todayMeals.length}</p></Card>
-        <Card className="p-4 text-center"><p className="text-xs text-gray-500">Date</p><p className="text-lg font-bold text-gray-900">{date}</p></Card>
-      </div>
-      <Card className="p-5">
-        <h3 className="text-sm font-semibold text-gray-900 mb-3">Record Meals</h3>
-        <div className="flex flex-col sm:flex-row gap-3">
-          <input type="date" value={date} onChange={e => setDate(e.target.value)} className="px-3 py-2 border border-gray-200 rounded-lg text-sm" />
-          <select value={form.classId} onChange={e => setForm({...form, classId: e.target.value})} className="px-3 py-2 border border-gray-200 rounded-lg text-sm flex-1">
-            <option value="">Select Class</option>
-            {classes.map(c => <option key={c.id} value={c.id}>{c.name} {c.section}</option>)}
-          </select>
-          <input type="number" value={form.mealCount || ''} onChange={e => setForm({...form, mealCount: Number(e.target.value)})} placeholder="Count" className="px-3 py-2 border border-gray-200 rounded-lg text-sm w-24" />
-          <Button onClick={handleAdd}><Plus size={16} /> Add</Button>
-        </div>
-      </Card>
-      <Card className="overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 border-b"><tr><th className="text-left px-4 py-3 font-medium text-gray-600">Class</th><th className="text-left px-4 py-3 font-medium text-gray-600">Meal Count</th><th className="text-left px-4 py-3 font-medium text-gray-600">Date</th><th className="text-right px-4 py-3 font-medium text-gray-600">Action</th></tr></thead>
-          <tbody className="divide-y divide-gray-50">
-            {todayMeals.map(m => (
-              <tr key={m.id} className="hover:bg-gray-50/50">
-                <td className="px-4 py-3 font-medium">{classes.find(c => c.id === m.classId)?.name}</td>
-                <td className="px-4 py-3"><Badge variant="info">{m.mealCount}</Badge></td>
-                <td className="px-4 py-3 text-gray-500">{m.date}</td>
-                <td className="px-4 py-3 text-right"><button onClick={() => { deleteMealRecord(m.id); addToast('Deleted', 'success'); }} className="p-1 hover:bg-red-50 rounded text-red-600"><Trash2 size={14} /></button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {todayMeals.length === 0 && <EmptyState icon={<Utensils size={24} />} title="No meal records" description="Add meal records for today" />}
-      </Card>
     </div>
   );
 };

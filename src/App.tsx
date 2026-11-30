@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore, useDataStore } from './store';
 import { ToastContainer } from './components/ui';
 import { AdminLayout, TeacherLayout, PortalLayout } from './components/layout';
@@ -8,9 +8,10 @@ import { AdminDashboard } from './pages/admin/Dashboard';
 import { AdminStudents } from './pages/admin/Students';
 import { AdminAttendance } from './pages/admin/Attendance';
 import { AdminAnnouncements, TeacherAnnouncements } from './pages/admin/Announcements';
-import { AdminTeachers, AdminClasses, AdminMeals, AdminReports, AdminSettings } from './pages/admin/OtherPages';
+import { AdminTeachers, AdminClasses, AdminReports, AdminSettings } from './pages/admin/OtherPages';
 import { TeacherDashboard, TeacherAttendance, TeacherStudents, TeacherAcademic } from './pages/teacher';
 import { PortalDashboard, PortalAnnouncements, PortalAttendance, PortalAcademic, Student360 } from './pages/portal';
+import { StudentProfile } from './pages/admin/StudentProfile';
 
 // Protected Route
 const ProtectedRoute: React.FC<{ children: React.ReactNode; allowedRoles?: string[] }> = ({ children, allowedRoles }) => {
@@ -30,7 +31,7 @@ const RootRedirect: React.FC = () => {
 };
 
 function App() {
-  const { initializeData, initialized } = useDataStore();
+  const { initializeData } = useDataStore();
   const { initialize } = useAuthStore();
 
   useEffect(() => {
@@ -53,11 +54,11 @@ function App() {
         <Route path="/admin" element={<ProtectedRoute allowedRoles={['SUPER_ADMIN', 'ADMIN']}><AdminLayout /></ProtectedRoute>}>
           <Route path="dashboard" element={<AdminDashboard />} />
           <Route path="students" element={<AdminStudents />} />
+          <Route path="students/:id" element={<StudentProfile />} />
           <Route path="teachers" element={<AdminTeachers />} />
           <Route path="classes" element={<AdminClasses />} />
           <Route path="attendance" element={<AdminAttendance />} />
           <Route path="announcements" element={<AdminAnnouncements />} />
-          <Route path="meals" element={<AdminMeals />} />
           <Route path="reports" element={<AdminReports />} />
           <Route path="settings" element={<AdminSettings />} />
         </Route>

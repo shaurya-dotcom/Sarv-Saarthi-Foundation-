@@ -1,10 +1,37 @@
 @import "tailwindcss";
 
+/* 1. Theme Configuration & Color Tokens */
+@theme {
+  /* Primary & Accent Palette */
+  --color-primary-blue: #3b82f6;
+  --color-primary-blue-hover: #2563eb;
+  --color-primary-blue-light: #eff6ff;
+
+  /* iCloud Pastel Card Accents */
+  --color-pastel-pink: #fde8e8;
+  --color-pastel-purple: #eef2ff;
+  --color-pastel-green: #e6f4ea;
+  --color-pastel-yellow: #fef3c7;
+  --color-pastel-blue: #e0f2fe;
+
+  /* Surface & Text Colors */
+  --color-bg-main: #f8fafc;
+  --color-bg-card: #ffffff;
+  --color-text-primary: #1e293b;
+  --color-text-secondary: #64748b;
+  --color-text-muted: #94a3b8;
+
+  /* Elevation Shadows */
+  --shadow-card-soft: 0 4px 16px -2px rgba(15, 23, 42, 0.06);
+  --shadow-hover-soft: 0 8px 24px -4px rgba(15, 23, 42, 0.1);
+}
+
+/* 2. Base Styles */
 @layer base {
   * {
     box-sizing: border-box;
   }
-  
+
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -14,10 +41,11 @@
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     margin: 0;
     padding: 0;
-    background-color: #f8fafc;
+    background-color: var(--color-bg-main);
+    color: var(--color-text-primary);
   }
 
-  /* Custom scrollbar */
+  /* Custom Scrollbar */
   ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -34,7 +62,9 @@
   }
 }
 
+/* 3. Custom Utility Classes */
 @layer utilities {
+  /* Line Clamping */
   .line-clamp-1 {
     overflow: hidden;
     display: -webkit-box;
@@ -47,8 +77,29 @@
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
   }
+
+  /* Soft Card Styling Utility */
+  .icloud-card {
+    background-color: var(--color-bg-card);
+    border-radius: 1.25rem; /* 20px */
+    box-shadow: var(--shadow-card-soft);
+    border: 1px solid rgba(226, 232, 240, 0.8);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .icloud-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover-soft);
+  }
+
+  /* Gradient Header Banner Utility */
+  .icloud-banner {
+    background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+    color: #ffffff;
+  }
 }
 
+/* 4. Animations */
 @keyframes slide-in {
   from {
     transform: translateX(100%);
