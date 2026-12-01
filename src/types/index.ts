@@ -31,14 +31,35 @@ export interface Student {
   updatedAt: string;
 }
 
+export type StaffApprovalStatus =
+  | 'pending_email_verification'
+  | 'pending_admin_approval'
+  | 'approved'
+  | 'rejected';
+
 export interface Teacher {
   id: string;
   userId: string;
   employeeId: string;
   name: string;
+  email?: string;
   phone: string;
   assignedClassIds: string[];
   subjects: string[];
+
+  // Teacher portfolio
+  photoUrl?: string;
+  qualification?: string;
+  experienceYears?: number;
+  bio?: string;
+
+  // Staff verification
+  emailVerified?: boolean;
+  approvalStatus?: StaffApprovalStatus;
+  approvedBy?: string;
+  approvedAt?: string;
+  rejectionReason?: string;
+
   createdAt: string;
 }
 
@@ -134,3 +155,4 @@ export interface Toast {
   message: string;
   type: 'success' | 'error' | 'info' | 'warning';
 }
+

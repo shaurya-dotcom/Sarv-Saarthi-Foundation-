@@ -10,16 +10,103 @@ export const AdminTeachers: React.FC = () => {
   const [showModal, setShowModal] = useState(false);
   const [showDelete, setShowDelete] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
-  const [form, setForm] = useState({ name: '', phone: '', employeeId: '', userId: '', subjects: '', assignedClassIds: [] as string[] });
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    employeeId: '',
+    userId: '',
+    subjects: '',
+    qualification: '',
+    experienceYears: '',
+    bio: '',
+    assignedClassIds: [] as string[],
+  });
 
-  const openAdd = () => { setForm({ name: '', phone: '', employeeId: `EMP${String(teachers.length + 1).padStart(3, '0')}`, userId: '', subjects: '', assignedClassIds: [] }); setEditId(null); setShowModal(true); };
-  const openEdit = (t: typeof teachers[0]) => { setForm({ name: t.name, phone: t.phone, employeeId: t.employeeId, userId: t.userId, subjects: t.subjects.join(', '), assignedClassIds: t.assignedClassIds }); setEditId(t.id); setShowModal(true); };
+  const openAdd = () => {
+    setForm({
+      name: '',
+      email: '',
+      phone: '',
+      employeeId: `SSF-FAC-${String(teachers.length + 1).padStart(3, '0')}`,
+      userId: '',
+      subjects: '',
+      qualification: '',
+      experienceYears: '',
+      bio: '',
+      assignedClassIds: [],
+    });
+    setEditId(null);
+    setShowModal(true);
+  };
+
+  const openEdit = (t: typeof teachers[0]) => {
+    setForm({
+      name: t.name,
+      email: t.email || '',
+      phone: t.phone,
+      employeeId: t.employeeId,
+      userId: t.userId,
+      subjects: t.subjects.join(', '),
+      qualification: t.qualification || '',
+      experienceYears: t.experienceYears?.toString() || '',
+      bio: t.bio || '',
+      assignedClassIds: t.assignedClassIds,
+    });
+    setEditId(t.id);
+    setShowModal(true);
+  };
 
   const handleSave = () => {
-    if (!form.name) { addToast('Name is required', 'error'); return; }
-    const data = { name: form.name, phone: form.phone, employeeId: form.employeeId, userId: form.userId || form.name.toLowerCase().replace(/\s/g, ''), subjects: form.subjects.split(',').map(s => s.trim()).filter(Boolean), assignedClassIds: form.assignedClassIds };
-    if (editId) { updateTeacher(editId, data); addToast('Teacher updated', 'success'); }
-    else { addTeacher(data); addToast('Teacher added', 'success'); }
+    if (!form.name.trim()) {
+      addToast('Teacher name is required', 'error');
+      return;
+    }
+
+    if (!form.email.trim()) {
+      addToast('Teacher email is required', 'error');
+      return;
+    }
+
+    const normalizedEmail = form.email.trim().toLowerCase();
+
+    const duplicateEmail = teachers.some(
+      t => t.email?.toLowerCase() === normalizedEmail && t.id !== editId
+    );
+
+    if (duplicateEmail) {
+      addToast('A teacher with this email already exists', 'error');
+      return;
+    }
+
+    const data = {
+      name: form.name.trim(),
+      email: normalizedEmail,
+      phone: form.phone.trim(),
+      employeeId: form.employeeId.trim(),
+      userId: form.userId || normalizedEmail,
+      subjects: form.subjects
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean),
+      qualification: form.qualification.trim(),
+      experienceYears: Number(form.experienceYears) || 0,
+      bio: form.bio.trim(),
+      assignedClassIds: form.assignedClassIds,
+    };
+
+    if (editId) {
+      updateTeacher(editId, data);
+      addToast('Teacher profile updated', 'success');
+    } else {
+      addTeacher({
+        ...data,
+        emailVerified: false,
+        approvalStatus: 'pending_email_verification',
+      });
+      addToast('Teacher added – verification is pending', 'success');
+    }
+
     setShowModal(false);
   };
 
@@ -35,7 +122,29 @@ export const AdminTeachers: React.FC = () => {
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-purple-700 font-bold">{t.name.charAt(0)}</div>
-                <div><p className="font-semibold text-gray-900">{t.name}</p><p className="text-xs text-gray-500">{t.employeeId}</p></div>
+                <div>
+                  <p className="font-semibold text-gray-900">{t.name}</p>
+                  <p className="text-xs text-gray-500">{t.employeeId}</p>
+                  <div className="mt-1">
+                    <Badge
+                      variant={
+                        t.approvalStatus === 'approved'
+                          ? 'success'
+                          : t.approvalStatus === 'rejected'
+                          ? 'danger'
+                          : 'warning'
+                      }
+                    >
+                      {t.approvalStatus === 'approved'
+                        ? 'Approved'
+                        : t.approvalStatus === 'rejected'
+                        ? 'Rejected'
+                        : t.approvalStatus === 'pending_admin_approval'
+                        ? 'Pending Approval'
+                        : 'Pending Verification'}
+                    </Badge>
+                  </div>
+                </div>
               </div>
               <div className="flex gap-1">
                 <button onClick={() => openEdit(t)} className="p-1 hover:bg-blue-50 rounded text-blue-600"><Edit2 size={14} /></button>
@@ -55,9 +164,57 @@ export const AdminTeachers: React.FC = () => {
       <Modal isOpen={showModal} onClose={() => setShowModal(false)} title={editId ? 'Edit Teacher' : 'Add Teacher'}>
         <div className="space-y-4">
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Name *</label><input value={form.name} onChange={e => setForm({...form, name: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" /></div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Faculty Email *
+            </label>
+            <input
+              type="email"
+              required
+              value={form.email}
+              onChange={e => setForm({ ...form, email: e.target.value })}
+              placeholder="faculty@gmail.com"
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Employee ID</label><input value={form.employeeId} onChange={e => setForm({...form, employeeId: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" /></div>
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Phone</label><input value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" /></div>
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Subjects (comma separated)</label><input value={form.subjects} onChange={e => setForm({...form, subjects: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" /></div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Qualification
+            </label>
+            <input
+              value={form.qualification}
+              onChange={e => setForm({ ...form, qualification: e.target.value })}
+              placeholder="B.Ed, M.A, B.Sc..."
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Teaching Experience (Years)
+            </label>
+            <input
+              type="number"
+              min="0"
+              value={form.experienceYears}
+              onChange={e => setForm({ ...form, experienceYears: e.target.value })}
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Professional Bio
+            </label>
+            <textarea
+              rows={3}
+              value={form.bio}
+              onChange={e => setForm({ ...form, bio: e.target.value })}
+              placeholder="Brief introduction about the teacher..."
+              className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Assigned Classes</label>
             <div className="flex flex-wrap gap-2">{classes.map(c => (<label key={c.id} className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100"><input type="checkbox" checked={form.assignedClassIds.includes(c.id)} onChange={e => setForm({...form, assignedClassIds: e.target.checked ? [...form.assignedClassIds, c.id] : form.assignedClassIds.filter(id => id !== c.id)})} className="rounded" /><span className="text-sm">{c.name}</span></label>))}</div>
           </div>
@@ -214,3 +371,5 @@ export const AdminSettings: React.FC = () => {
     </div>
   );
 };
+
+
