@@ -46,6 +46,7 @@ const AppLayout: React.FC<{ navItems: NavItem[]; title: string }> = ({ navItems,
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuthStore();
+  const displayName = user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN' ? 'Sarjana Pandey' : user?.name;
   const { announcements } = useDataStore();
 
   const unreadCount = user ? announcements.filter(a => a.isPublished && !a.readBy.includes(user.id)).length : 0;
@@ -107,15 +108,15 @@ const AppLayout: React.FC<{ navItems: NavItem[]; title: string }> = ({ navItems,
               <div className="relative">
                 <button onClick={() => setUserMenuOpen(!userMenuOpen)} className="flex items-center gap-2 p-1.5 hover:bg-gray-100 rounded-lg">
                   <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-semibold text-sm">
-                    {user?.name?.charAt(0) || 'U'}
+                    {displayName?.charAt(0) || 'U'}
                   </div>
-                  <span className="text-sm font-medium text-gray-700 hidden sm:block">{user?.name}</span>
+                  <span className="text-sm font-medium text-gray-700 hidden sm:block">{displayName}</span>
                   <ChevronDown size={14} className="text-gray-400" />
                 </button>
                 {userMenuOpen && (
                   <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-50">
                     <div className="px-3 py-2 border-b border-gray-100">
-                      <p className="text-sm font-medium text-gray-900">{user?.name}</p>
+                      <p className="text-sm font-medium text-gray-900">{displayName}</p>
                       <p className="text-xs text-gray-500">{user?.email}</p>
                     </div>
                     <button onClick={handleLogout} className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"><LogOut size={14} /> Logout</button>
