@@ -11,7 +11,12 @@ const seedUsers: User[] = [
 ];
 
 const seedClasses: Class[] = [
+  { id: 'c-lkg', name: 'LKG', section: 'A', academicYear: '2026-27', teacherIds: [], studentIds: [], isActive: true, createdAt: '2026-04-01' },
   { id: 'c1', name: 'Class 1', section: 'A', academicYear: '2026-27', teacherIds: ['9'], studentIds: [], isActive: true, createdAt: '2026-04-01' },
+  { id: 'c2', name: 'Class 2', section: 'A', academicYear: '2026-27', teacherIds: [], studentIds: [], isActive: true, createdAt: '2026-04-01' },
+  { id: 'c3', name: 'Class 3', section: 'A', academicYear: '2026-27', teacherIds: [], studentIds: [], isActive: true, createdAt: '2026-04-01' },
+  { id: 'c4', name: 'Class 4', section: 'A', academicYear: '2026-27', teacherIds: [], studentIds: [], isActive: true, createdAt: '2026-04-01' },
+  { id: 'c5', name: 'Class 5', section: 'A', academicYear: '2026-27', teacherIds: [], studentIds: [], isActive: true, createdAt: '2026-04-01' },
 ];
 
 const rawClass1Data: Array<{ name: string; gender: 'Male' | 'Female'; phone: string }> = [
@@ -297,11 +302,25 @@ export const useDataStore = create<DataStore>()(
           localStorage.setItem('ssf_meals', JSON.stringify(generateMealRecords()));
           localStorage.setItem('ssf_data_version', DATA_VERSION);
         }
+
+        // Add the required grade levels to existing local data without resetting
+        // teachers, students, attendance, or any other saved records.
+        const storedClasses: Class[] = JSON.parse(localStorage.getItem('ssf_classes') || '[]');
+        const mergedClasses = [...storedClasses];
+        seedClasses.forEach(requiredClass => {
+          const alreadyExists = mergedClasses.some(
+            existing => existing.name.toLowerCase() === requiredClass.name.toLowerCase()
+              && existing.section === requiredClass.section
+          );
+          if (!alreadyExists) mergedClasses.push(requiredClass);
+        });
+        localStorage.setItem('ssf_classes', JSON.stringify(mergedClasses));
+
         set({
           users: JSON.parse(localStorage.getItem('ssf_users') || '[]'),
           students: JSON.parse(localStorage.getItem('ssf_students') || '[]'),
           teachers: JSON.parse(localStorage.getItem('ssf_teachers') || '[]'),
-          classes: JSON.parse(localStorage.getItem('ssf_classes') || '[]'),
+          classes: mergedClasses,
           attendance: JSON.parse(localStorage.getItem('ssf_attendance') || '[]'),
           announcements: JSON.parse(localStorage.getItem('ssf_announcements') || '[]'),
           academicScores: JSON.parse(localStorage.getItem('ssf_academic_scores') || '[]'),
