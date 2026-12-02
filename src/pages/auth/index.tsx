@@ -26,7 +26,8 @@ export const LoginPage: React.FC = () => {
       const success = login(email, password);
       if (success) {
         const user = useAuthStore.getState().user;
-        addToast(`Welcome back, ${user?.name}!`, 'success');
+        const displayName = user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN' ? 'Sarjana Pandey' : user?.name;
+        addToast(`Welcome back, ${displayName}!`, 'success');
         if (user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN') navigate('/admin/dashboard');
         else if (user?.role === 'TEACHER') navigate('/teacher/dashboard');
         else navigate('/portal/dashboard');
