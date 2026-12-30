@@ -69,20 +69,31 @@ export const AdminTeachers: React.FC = () => {
     }
 
     const normalizedEmail = form.email.trim().toLowerCase();
-
-    const duplicateEmail = teachers.some(
-      t => t.email?.toLowerCase() === normalizedEmail && t.id !== editId
-    );
-
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+      addToast('Enter a valid teacher email address', 'error');
+      return;
+    }
+    const normalizedPhone = form.phone.replace(/[\\s-]/g, '');
+    if (normalizedPhone && !/^[6-9]\\d{9}$/.test(normalizedPhone)) {
+      addToast('Enter a valid 10-digit Indian phone number', 'error');
+      return;
+    }
+    const normalizedEmployeeId = form.employeeId.trim().toLowerCase();
+    const duplicateEmail = teachers.some(t => t.email?.trim().toLowerCase() === normalizedEmail && t.id !== editId);
+    const duplicateEmployeeId = normalizedEmployeeId && teachers.some(t => t.employeeId?.trim().toLowerCase() === normalizedEmployeeId && t.id !== editId);
     if (duplicateEmail) {
       addToast('A teacher with this email already exists', 'error');
+      return;
+    }
+    if (duplicateEmployeeId) {
+      addToast('This employee ID is already assigned to another teacher', 'error');
       return;
     }
 
     const data = {
       name: form.name.trim(),
       email: normalizedEmail,
-      phone: form.phone.trim(),
+      phone: normalizedPhone,
       employeeId: form.employeeId.trim(),
       userId: form.userId || normalizedEmail,
       subjects: form.subjects
@@ -178,7 +189,7 @@ export const AdminTeachers: React.FC = () => {
             />
           </div>
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Employee ID</label><input value={form.employeeId} onChange={e => setForm({...form, employeeId: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" /></div>
-          <div><label className="block text-sm font-medium text-gray-700 mb-1">Phone</label><input value={form.phone} onChange={e => setForm({...form, phone: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" /></div>
+          <div><label className="block text-sm font-medium text-gray-700 mb-1">Phone</label><input type="tel" inputMode="numeric" maxLength={10} placeholder="10-digit mobile number" value={form.phone} onChange={e => setForm({...form, phone: e.target.value.replace(/[^0-9\\s-]/g, "")})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" /></div>
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Subjects (comma separated)</label><input value={form.subjects} onChange={e => setForm({...form, subjects: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" /></div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -239,9 +250,21 @@ export const AdminClasses: React.FC = () => {
   const openEdit = (c: typeof classes[0]) => { setForm({ name: c.name, section: c.section, academicYear: c.academicYear, teacherIds: c.teacherIds }); setEditId(c.id); setShowModal(true); };
 
   const handleSave = () => {
-    if (!form.name) { addToast('Class name is required', 'error'); return; }
-    if (editId) { updateClass(editId, form); addToast('Class updated', 'success'); }
-    else { addClass({ ...form, studentIds: [], isActive: true }); addToast('Class created', 'success'); }
+    const name = form.name.trim();
+    const section = form.section.trim().toUpperCase();
+    const academicYear = form.academicYear.trim();
+    if (!name || !section || !academicYear) {
+      addToast('Class name, section and academic year are required', 'error');
+      return;
+    }
+    const duplicate = classes.some(c => c.id !== editId && c.name.trim().toLowerCase() === name.toLowerCase() && c.section.trim().toLowerCase() === section.toLowerCase() && c.academicYear.trim() === academicYear);
+    if (duplicate) {
+      addToast('This class and section already exist for the selected academic year', 'error');
+      return;
+    }
+    const data = { ...form, name, section, academicYear };
+    if (editId) { updateClass(editId, data); addToast('Class updated', 'success'); }
+    else { addClass({ ...data, studentIds: [], isActive: true }); addToast('Class created', 'success'); }
     setShowModal(false);
   };
 
