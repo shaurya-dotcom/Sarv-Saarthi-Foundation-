@@ -43,8 +43,8 @@ export const AdminStudents: React.FC = () => {
       addToast('Student name and class are required', 'error');
       return;
     }
-    const phone = form.guardianPhone.replace(/[\\s-]/g, '');
-    if (phone && !/^[6-9]\\d{9}$/.test(phone)) {
+    const phone = form.guardianPhone.replace(/[\s-]/g, '');
+    if (phone && !/^[6-9]\d{9}$/.test(phone)) {
       addToast('Enter a valid 10-digit Indian guardian phone number', 'error');
       return;
     }
@@ -156,7 +156,7 @@ export const AdminStudents: React.FC = () => {
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Class *</label><select value={form.classId} onChange={e => setForm({...form, classId: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent">{classes.map(c => <option key={c.id} value={c.id}>{c.name} {c.section}</option>)}</select></div>
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Section</label><input value={form.section} onChange={e => setForm({...form, section: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" /></div>
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Guardian Name</label><input value={form.guardianName} onChange={e => setForm({...form, guardianName: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" /></div>
-          <div><label className="block text-sm font-medium text-gray-700 mb-1">Guardian Phone</label><input type="tel" inputMode="numeric" maxLength={10} placeholder="10-digit mobile number" value={form.guardianPhone} onChange={e => setForm({...form, guardianPhone: e.target.value.replace(/[^0-9\\s-]/g, "")})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" /></div>
+          <div><label className="block text-sm font-medium text-gray-700 mb-1">Guardian Phone</label><input type="tel" inputMode="numeric" maxLength={10} placeholder="10-digit mobile number" value={form.guardianPhone} onChange={e => setForm({...form, guardianPhone: e.target.value.replace(/[^0-9\s-]/g, "")})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" /></div>
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Status</label><select value={form.status} onChange={e => setForm({...form, status: e.target.value as any})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent"><option value="active">Active</option><option value="inactive">Inactive</option><option value="graduated">Graduated</option></select></div>
           <div className="sm:col-span-2"><label className="block text-sm font-medium text-gray-700 mb-1">Address</label><input value={form.address} onChange={e => setForm({...form, address: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent" /></div>
         </div>
