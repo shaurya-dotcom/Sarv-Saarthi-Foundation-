@@ -14,17 +14,17 @@ export const ToastContainer: React.FC = () => {
   };
 
   return (
-    <div className="fixed top-4 right-4 z-[9999] flex flex-col gap-2">
+    <div aria-live="polite" aria-atomic="false" className="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-[calc(100vw-2rem)]">
       {toasts.map(toast => {
         const Icon = icons[toast.type];
         return (
           <div
             key={toast.id}
-            className={`flex items-center gap-3 px-4 py-3 rounded-lg border shadow-lg animate-slide-in ${colors[toast.type]}`}
+            role={toast.type === "error" ? "alert" : "status"} className={`flex items-center gap-3 px-4 py-3 rounded-lg border shadow-lg animate-slide-in ${colors[toast.type]}`}
           >
             <Icon size={18} />
             <span className="text-sm font-medium">{toast.message}</span>
-            <button onClick={() => removeToast(toast.id)} className="ml-2 hover:opacity-70">
+            <button type="button" aria-label="Dismiss notification" onClick={() => removeToast(toast.id)} className="ml-2 p-1 hover:opacity-70 focus:outline-none focus-visible:ring-2 focus-visible:ring-current rounded">
               <X size={14} />
             </button>
           </div>
@@ -45,15 +45,15 @@ export const Modal: React.FC<{
   if (!isOpen) return null;
   const sizes = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-2xl', xl: 'max-w-4xl' };
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4" onClick={onClose}>
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" />
       <div
-        className={`relative bg-white rounded-2xl shadow-2xl w-full ${sizes[size]} max-h-[90vh] overflow-hidden`}
+        role="dialog" aria-modal="true" aria-label={title} className={`relative bg-white rounded-2xl shadow-2xl w-full ${sizes[size]} max-h-[90vh] overflow-hidden`}
         onClick={e => e.stopPropagation()}
       >
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
-          <button onClick={onClose} className="p-1 hover:bg-gray-100 rounded-lg transition-colors">
+          <button type="button" aria-label="Close dialog" onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
             <X size={20} />
           </button>
         </div>
@@ -122,7 +122,7 @@ export const Button: React.FC<{
       type={type}
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${variants[variant]} ${sizes[size]} ${className}`}
     >
       {children}
     </button>
@@ -219,7 +219,7 @@ export const Select: React.FC<{
   <select
     value={value}
     onChange={e => onChange(e.target.value)}
-    className={`px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white ${className}`}
+    aria-label="Select option" className={`px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white min-w-0 ${className}`}
   >
     {options.map(opt => (
       <option key={opt.value} value={opt.value}>
