@@ -69,12 +69,12 @@ export const AdminTeachers: React.FC = () => {
     }
 
     const normalizedEmail = form.email.trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(normalizedEmail)) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       addToast('Enter a valid teacher email address', 'error');
       return;
     }
-    const normalizedPhone = form.phone.replace(/[\\s-]/g, '');
-    if (normalizedPhone && !/^[6-9]\\d{9}$/.test(normalizedPhone)) {
+    const normalizedPhone = form.phone.replace(/[\s-]/g, '');
+    if (normalizedPhone && !/^[6-9]\d{9}$/.test(normalizedPhone)) {
       addToast('Enter a valid 10-digit Indian phone number', 'error');
       return;
     }
@@ -189,7 +189,7 @@ export const AdminTeachers: React.FC = () => {
             />
           </div>
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Employee ID</label><input value={form.employeeId} onChange={e => setForm({...form, employeeId: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" /></div>
-          <div><label className="block text-sm font-medium text-gray-700 mb-1">Phone</label><input type="tel" inputMode="numeric" maxLength={10} placeholder="10-digit mobile number" value={form.phone} onChange={e => setForm({...form, phone: e.target.value.replace(/[^0-9\\s-]/g, "")})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" /></div>
+          <div><label className="block text-sm font-medium text-gray-700 mb-1">Phone</label><input type="tel" inputMode="numeric" maxLength={10} placeholder="10-digit mobile number" value={form.phone} onChange={e => setForm({...form, phone: e.target.value.replace(/[^0-9\s-]/g, "")})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" /></div>
           <div><label className="block text-sm font-medium text-gray-700 mb-1">Subjects (comma separated)</label><input value={form.subjects} onChange={e => setForm({...form, subjects: e.target.value})} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" /></div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
