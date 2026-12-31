@@ -11,7 +11,7 @@ export const AdminDashboard: React.FC = () => {
   const { students, teachers, classes, attendance, announcements } = useDataStore();
   const navigate = useNavigate();
 
-  const today = new Date().toISOString().split('T')[0];
+  const today = (() => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); })();
   const activeStudents = students.filter(s => s.status === 'active').length;
   const todayAttendance = attendance.filter(a => a.date === today);
   const presentToday = todayAttendance.filter(a => a.status === 'present' || a.status === 'late').length;
@@ -54,12 +54,12 @@ export const AdminDashboard: React.FC = () => {
 
   // Students needing attention (low attendance)
   const studentsNeedingAttention = useMemo(() => {
-    return students.slice(0, 5).map(student => {
+    return students.map(student => {
       const studentAtt = attendance.filter(a => a.studentId === student.id);
       const present = studentAtt.filter(a => a.status === 'present' || a.status === 'late').length;
       const rate = studentAtt.length > 0 ? Math.round((present / studentAtt.length) * 100) : 100;
       return { ...student, attendanceRate: rate };
-    }).filter(s => s.attendanceRate < 80).slice(0, 5);
+    }).filter(s => s.attendanceRate < 80).sort((a, b) => a.attendanceRate - b.attendanceRate).slice(0, 5);
   }, [students, attendance]);
 
   const recentAnnouncements = announcements.filter(a => a.isPublished).sort((a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()).slice(0, 5);
@@ -103,7 +103,7 @@ export const AdminDashboard: React.FC = () => {
             <h3 className="text-sm font-semibold text-gray-900">Attendance Trend (7 Days)</h3>
             <TrendingUp size={16} className="text-green-500" />
           </div>
-          <ResponsiveContainer width="100%" height={200}>
+          {attendanceTrend.some(day => day.total > 0) ? <ResponsiveContainer width="100%" height={200}>
             <LineChart data={attendanceTrend}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
               <XAxis dataKey="day" tick={{ fontSize: 12 }} />
@@ -111,13 +111,13 @@ export const AdminDashboard: React.FC = () => {
               <Tooltip />
               <Line type="monotone" dataKey="rate" stroke="#6366f1" strokeWidth={2.5} dot={{ fill: '#6366f1', r: 4 }} />
             </LineChart>
-          </ResponsiveContainer>
+          </ResponsiveContainer> : <p className="py-16 text-center text-sm text-gray-500">Attendance data will appear after records are marked.</p>}
         </Card>
 
-        {/* Class-wise Attendance */}
+        {/* Class-wise Attendance */>
         <Card className="p-5">
           <h3 className="text-sm font-semibold text-gray-900 mb-4">Class-wise Attendance Today</h3>
-          <ResponsiveContainer width="100%" height={200}>
+          {classAttendance.length > 0 ? <ResponsiveContainer width="100%" height={200}>
             <BarChart data={classAttendance}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
               <XAxis dataKey="name" tick={{ fontSize: 12 }} />
@@ -125,7 +125,7 @@ export const AdminDashboard: React.FC = () => {
               <Tooltip />
               <Bar dataKey="attendance" fill="#6366f1" radius={[4, 4, 0, 0]} />
             </BarChart>
-          </ResponsiveContainer>
+          </ResponsiveContainer> : <p className="py-16 text-center text-sm text-gray-500">Create classes to see class-wise attendance.</p>}
         </Card>
       </div>
 
@@ -134,17 +134,17 @@ export const AdminDashboard: React.FC = () => {
         {/* Student Distribution */}
         <Card className="p-5">
           <h3 className="text-sm font-semibold text-gray-900 mb-4">Student Distribution</h3>
-          <ResponsiveContainer width="100%" height={180}>
+          {studentDistribution.length > 0 && studentDistribution.some(item => item.value > 0) ? <ResponsiveContainer width="100%" height={180}>
             <PieChart>
               <Pie data={studentDistribution} cx="50%" cy="50%" outerRadius={70} dataKey="value" label={({ name, value }) => `${name}: ${value}`}>
                 {studentDistribution.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
               </Pie>
               <Tooltip />
             </PieChart>
-          </ResponsiveContainer>
+          </ResponsiveContainer> : <p className="py-12 text-center text-sm text-gray-500">Student distribution will appear when students are enrolled.</p>}
         </Card>
 
-        {/* Students Needing Attention */}
+        {/* Students Needing Attention */>
         <Card className="p-5">
           <div className="flex items-center gap-2 mb-4">
             <AlertTriangle size={16} className="text-yellow-500" />
@@ -170,7 +170,7 @@ export const AdminDashboard: React.FC = () => {
         {/* Recent Announcements */}
         <Card className="p-5">
           <h3 className="text-sm font-semibold text-gray-900 mb-4">Recent Announcements</h3>
-          <div className="space-y-3">
+          {recentAnnouncements.length > 0 ? <div className="space-y-3">
             {recentAnnouncements.map(ann => (
               <div key={ann.id} className="p-3 rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors cursor-pointer" onClick={() => navigate('/admin/announcements')}>
                 <div className="flex items-start justify-between gap-2">
@@ -180,7 +180,7 @@ export const AdminDashboard: React.FC = () => {
                 <p className="text-xs text-gray-500 mt-1">{new Date(ann.publishedAt).toLocaleDateString()}</p>
               </div>
             ))}
-          </div>
+          </div> : <p className="py-6 text-center text-sm text-gray-500">No published announcements yet.</p>}
         </Card>
       </div>
     </div>
