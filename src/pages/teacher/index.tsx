@@ -11,7 +11,7 @@ export const TeacherDashboard: React.FC = () => {
   const teacher = teachers.find(t => t.userId === user?.id);
   const myClasses = classes.filter(c => teacher?.assignedClassIds.includes(c.id));
   const myStudents = students.filter(s => myClasses.some(c => c.id === s.classId));
-  const today = new Date().toISOString().split('T')[0];
+  const today = (() => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); })();
   const todayAtt = attendance.filter(a => a.date === today && myClasses.some(c => c.id === a.classId));
   const present = todayAtt.filter(a => a.status === 'present' || a.status === 'late').length;
   const rate = todayAtt.length > 0 ? Math.round((present / todayAtt.length) * 100) : 0;
@@ -71,7 +71,7 @@ export const TeacherAttendance: React.FC = () => {
   const myClasses = classes.filter(c => teacher?.assignedClassIds.includes(c.id));
   
   const [selectedClass, setSelectedClass] = useState(myClasses[0]?.id || '');
-  const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
+  const [date, setDate] = useState(() => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); });
   const [statuses, setStatuses] = useState<Record<string, 'present' | 'absent' | 'late' | 'excused'>>({});
   const [saved, setSaved] = useState(false);
 
@@ -145,8 +145,8 @@ export const TeacherAttendance: React.FC = () => {
             <input type="date" value={date} onChange={e => setDate(e.target.value)} className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500" />
           </div>
           <div className="flex gap-2 ml-auto">
-            <Button variant="secondary" onClick={() => markAll('present')}><CheckCircle size={16} /> All Present</Button>
-            <Button variant="secondary" onClick={() => markAll('absent')}><XCircle size={16} /> All Absent</Button>
+            <Button variant="secondary" onClick={() => markAll('present')} disabled={classStudents.length === 0}><CheckCircle size={16} /> All Present</Button>
+            <Button variant="secondary" onClick={() => markAll('absent')} disabled={classStudents.length === 0}><XCircle size={16} /> All Absent</Button>
           </div>
         </div>
       </Card>
@@ -190,7 +190,7 @@ export const TeacherAttendance: React.FC = () => {
 
       {/* Save Button */}
       <div className="flex justify-end">
-        <Button onClick={saveAttendance} disabled={saved} className={saved ? 'bg-green-600' : ''}>
+        <Button onClick={saveAttendance} disabled={saved || classStudents.length === 0} className={saved ? 'bg-green-600' : ''}>
           {saved ? <><CheckCircle size={16} /> Saved</> : 'Save Attendance'}
         </Button>
       </div>
@@ -233,7 +233,8 @@ export const TeacherStudents: React.FC = () => {
         </div>
       </Card>
       <Card className="overflow-hidden">
-        <table className="w-full text-sm">
+        <div className="overflow-x-auto">
+        <table className="w-full text-sm min-w-[640px]">
           <thead className="bg-gray-50 border-b"><tr>
             <th className="text-left px-4 py-3 font-medium text-gray-600">Name</th>
             <th className="text-left px-4 py-3 font-medium text-gray-600 hidden sm:table-cell">ID</th>
@@ -253,6 +254,8 @@ export const TeacherStudents: React.FC = () => {
             ))}
           </tbody>
         </table>
+        </div>
+        {filtered.length === 0 && <EmptyState icon={<Users size={24} />} title={myStudents.length === 0 ? "No students assigned" : "No students match your search"} description={myStudents.length === 0 ? "Students assigned to your classes will appear here." : "Try another name, student ID or class filter."} />}
       </Card>
     </div>
   );
@@ -274,6 +277,9 @@ export const TeacherAcademic: React.FC = () => {
 
   const handleAdd = () => {
     if (!selectedStudent) { addToast('Select a student', 'error'); return; }
+    if (!form.examName.trim()) { addToast('Enter an exam name', 'error'); return; }
+    if (!Number.isFinite(form.maximumMarks) || form.maximumMarks <= 0) { addToast('Maximum marks must be greater than zero', 'error'); return; }
+    if (!Number.isFinite(form.marksObtained) || form.marksObtained < 0 || form.marksObtained > form.maximumMarks) { addToast('Obtained marks must be between zero and maximum marks', 'error'); return; }
     addAcademicScore({ ...form, studentId: selectedStudent, enteredBy: user?.id || '' });
     addToast('Score added', 'success');
   };
@@ -295,7 +301,7 @@ export const TeacherAcademic: React.FC = () => {
           <input value={form.examName} onChange={e => setForm({...form, examName: e.target.value})} placeholder="Exam name" className="px-3 py-2 border border-gray-200 rounded-lg text-sm" />
           <input type="number" value={form.marksObtained || ''} onChange={e => setForm({...form, marksObtained: Number(e.target.value)})} placeholder="Marks obtained" className="px-3 py-2 border border-gray-200 rounded-lg text-sm" />
           <input type="number" value={form.maximumMarks} onChange={e => setForm({...form, maximumMarks: Number(e.target.value)})} placeholder="Max marks" className="px-3 py-2 border border-gray-200 rounded-lg text-sm" />
-          <Button onClick={handleAdd}>Add Score</Button>
+          <Button onClick={handleAdd} disabled={myStudents.length === 0}>Add Score</Button>
         </div>
       </Card>
 
