@@ -927,8 +927,10 @@ export const Pagination: React.FC<{
   const visiblePages = pages.filter(p => p === 1 || p === totalPages || Math.abs(p - currentPage) <= 1);
 
   return (
-    <div className="flex items-center justify-center gap-1 mt-4">
+    <div className="flex flex-wrap items-center justify-center gap-1 mt-4 px-2" aria-label="Pagination">
       <button
+        type="button"
+        aria-label="Go to previous page"
         onClick={() => onPageChange(currentPage - 1)}
         disabled={currentPage === 1}
         className="px-3 py-1.5 text-sm rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -939,6 +941,9 @@ export const Pagination: React.FC<{
         <React.Fragment key={p}>
           {i > 0 && p - visiblePages[i - 1] > 1 && <span className="px-1 text-gray-400">...</span>}
           <button
+            type="button"
+            aria-label={`Go to page ${p}`}
+            aria-current={p === currentPage ? 'page' : undefined}
             onClick={() => onPageChange(p)}
             className={`px-3 py-1.5 text-sm rounded-lg ${
               p === currentPage ? 'bg-indigo-600 text-white' : 'hover:bg-gray-100'
@@ -949,6 +954,8 @@ export const Pagination: React.FC<{
         </React.Fragment>
       ))}
       <button
+        type="button"
+        aria-label="Go to next page"
         onClick={() => onPageChange(currentPage + 1)}
         disabled={currentPage === totalPages}
         className="px-3 py-1.5 text-sm rounded-lg hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed"
