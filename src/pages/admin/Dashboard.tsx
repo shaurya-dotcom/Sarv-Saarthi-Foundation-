@@ -24,7 +24,8 @@ export const AdminDashboard: React.FC = () => {
     for (let i = 6; i >= 0; i--) {
       const d = new Date();
       d.setDate(d.getDate() - i);
-      const dateStr = d.toISOString().split('T')[0];
+      const localDate = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+      const dateStr = localDate.toISOString().split('T')[0];
       const dayRecords = attendance.filter(a => a.date === dateStr);
       const present = dayRecords.filter(a => a.status === 'present' || a.status === 'late').length;
       const rate = dayRecords.length > 0 ? Math.round((present / dayRecords.length) * 100) : 0;
