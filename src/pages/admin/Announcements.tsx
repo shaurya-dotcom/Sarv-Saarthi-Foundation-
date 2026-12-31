@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useDataStore, useAuthStore, useToastStore } from '../../store';
 import {
   Card,
@@ -342,6 +342,7 @@ export const AdminAnnouncements: React.FC = () => {
   ]);
 
   const totalPages = Math.ceil(filteredAnnouncements.length / perPage);
+  useEffect(() => { if (page > Math.max(1, totalPages)) setPage(Math.max(1, totalPages)); }, [page, totalPages]);
   const paginated = filteredAnnouncements.slice((page - 1) * perPage, page * perPage);
 
   const visibleModalClasses = useMemo(() => {
@@ -470,7 +471,7 @@ export const AdminAnnouncements: React.FC = () => {
                     </Badge>
                     <span className="text-xs text-gray-400 flex items-center gap-1">
                       <Calendar size={10} />
-                      {new Date(ann.publishedAt).toLocaleDateString()}
+                      {new Date(ann.publishedAt).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </span>
                   </div>
                   <h3 className="text-base font-semibold text-gray-900 mb-1">
@@ -525,8 +526,8 @@ export const AdminAnnouncements: React.FC = () => {
         {filteredAnnouncements.length === 0 && (
           <EmptyState
             icon={<Megaphone size={24} />}
-            title="No announcements found"
-            description="Create a new announcement or adjust your search filters"
+            title={announcements.length === 0 ? "No announcements yet" : "No matching announcements"}
+            description={announcements.length === 0 ? "Create an announcement to share updates with the selected audience." : "Try adjusting your search or filters."}
             action={
               <Button onClick={openAdd}>
                 <Plus size={16} /> Create
