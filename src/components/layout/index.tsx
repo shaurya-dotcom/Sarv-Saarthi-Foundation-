@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Outlet } from 'react-router-dom';
 import { useAuthStore, useDataStore } from '../../store';
 import {
@@ -46,12 +46,24 @@ const AppLayout: React.FC<{ navItems: NavItem[]; title: string }> = ({ navItems,
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logout } = useAuthStore();
-  const displayName = user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN' ? 'Sarjana Pandey' : user?.name;
+  const displayName = user?.name || 'User';
   const { announcements } = useDataStore();
 
   const unreadCount = user ? announcements.filter(a => a.isPublished && !a.readBy.includes(user.id)).length : 0;
 
-  const handleLogout = () => { logout(); navigate('/login'); };
+  useEffect(() => {
+    if (!sidebarOpen && !userMenuOpen) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSidebarOpen(false);
+        setUserMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleEscape);
+    return () => window.removeEventListener('keydown', handleEscape);
+  }, [sidebarOpen, userMenuOpen]);
+
+  const handleLogout = () => { setUserMenuOpen(false); setSidebarOpen(false); logout(); navigate('/login'); };
 
   return (
     <div className="min-h-screen bg-gray-50/80">
@@ -68,13 +80,13 @@ const AppLayout: React.FC<{ navItems: NavItem[]; title: string }> = ({ navItems,
             <h1 className="text-sm font-bold text-gray-900 leading-tight">Sarv Saarthi</h1>
             <p className="text-[10px] text-gray-500">Foundation</p>
           </div>
-          <button onClick={() => setSidebarOpen(false)} className="ml-auto lg:hidden p-1 hover:bg-gray-100 rounded"><X size={18} /></button>
+          <button type="button" aria-label="Close navigation menu" onClick={() => setSidebarOpen(false)} className="ml-auto lg:hidden p-1 hover:bg-gray-100 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><X size={18} /></button>
         </div>
         
         <nav className="p-3 space-y-0.5 overflow-y-auto h-[calc(100%-140px)]">
           <p className="px-3 py-2 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{title}</p>
           {navItems.map(item => (
-            <button key={item.path} onClick={() => { navigate(item.path); setSidebarOpen(false); }}
+            <button key={item.path} type="button" aria-current={location.pathname === item.path ? 'page' : undefined} onClick={() => { navigate(item.path); setSidebarOpen(false); }}
               className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${location.pathname === item.path ? 'bg-indigo-50 text-indigo-700' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'}`}>
               {item.icon}
               {item.label}
@@ -95,18 +107,18 @@ const AppLayout: React.FC<{ navItems: NavItem[]; title: string }> = ({ navItems,
         <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-gray-100">
           <div className="flex items-center justify-between px-4 lg:px-6 py-3">
             <div className="flex items-center gap-3">
-              <button onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 hover:bg-gray-100 rounded-lg"><Menu size={20} /></button>
+              <button type="button" aria-label="Open navigation menu" aria-expanded={sidebarOpen} onClick={() => setSidebarOpen(true)} className="lg:hidden p-2 hover:bg-gray-100 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"><Menu size={20} /></button>
               <h2 className="text-lg font-semibold text-gray-900 hidden sm:block">
                 {navItems.find(n => n.path === location.pathname)?.label || 'Dashboard'}
               </h2>
             </div>
             <div className="flex items-center gap-3">
-              <button onClick={() => navigate(user?.role === 'TEACHER' ? '/teacher/announcements' : user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN' ? '/admin/announcements' : '/portal/announcements')} className="relative p-2 hover:bg-gray-100 rounded-lg">
+              <button type="button" aria-label={`Open announcements${unreadCount > 0 ? `, ${unreadCount} unread` : ''}`} onClick={() => navigate(user?.role === 'TEACHER' ? '/teacher/announcements' : user?.role === 'SUPER_ADMIN' || user?.role === 'ADMIN' ? '/admin/announcements' : '/portal/announcements')} className="relative p-2 hover:bg-gray-100 rounded-lg">
                 <Bell size={20} className="text-gray-600" />
                 {unreadCount > 0 && <span className="absolute -top-0.5 -right-0.5 w-5 h-5 bg-red-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center">{unreadCount}</span>}
               </button>
               <div className="relative">
-                <button onClick={() => setUserMenuOpen(!userMenuOpen)} className="flex items-center gap-2 p-1.5 hover:bg-gray-100 rounded-lg">
+                <button type="button" aria-haspopup="menu" aria-expanded={userMenuOpen} onClick={() => setUserMenuOpen(!userMenuOpen)} className="flex items-center gap-2 p-1.5 hover:bg-gray-100 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
                   <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-semibold text-sm">
                     {displayName?.charAt(0) || 'U'}
                   </div>
@@ -114,12 +126,12 @@ const AppLayout: React.FC<{ navItems: NavItem[]; title: string }> = ({ navItems,
                   <ChevronDown size={14} className="text-gray-400" />
                 </button>
                 {userMenuOpen && (
-                  <div className="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-50">
+                  <div role="menu" className="absolute right-0 top-full mt-1 w-48 bg-white rounded-xl shadow-lg border border-gray-100 py-1 z-50">
                     <div className="px-3 py-2 border-b border-gray-100">
                       <p className="text-sm font-medium text-gray-900">{displayName}</p>
                       <p className="text-xs text-gray-500">{user?.email}</p>
                     </div>
-                    <button onClick={handleLogout} className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"><LogOut size={14} /> Logout</button>
+                    <button type="button" role="menuitem" onClick={handleLogout} className="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"><LogOut size={14} /> Logout</button>
                   </div>
                 )}
               </div>
