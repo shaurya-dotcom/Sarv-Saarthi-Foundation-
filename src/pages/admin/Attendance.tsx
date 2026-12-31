@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useDataStore, useToastStore } from '../../store';
 import { Card, Button, Badge, SearchInput, Select, Pagination, EmptyState } from '../../components/ui';
 import { Download, ClipboardCheck, FileText } from 'lucide-react';
@@ -6,7 +6,7 @@ import { Download, ClipboardCheck, FileText } from 'lucide-react';
 export const AdminAttendance: React.FC = () => {
   const { attendance, students, classes } = useDataStore();
   const { addToast } = useToastStore();
-  const [dateFilter, setDateFilter] = useState(new Date().toISOString().split('T')[0]);
+  const [dateFilter, setDateFilter] = useState(() => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); });
   const [classFilter, setClassFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState('');
@@ -27,8 +27,10 @@ export const AdminAttendance: React.FC = () => {
     }).sort((a, b) => new Date(b.markedAt).getTime() - new Date(a.markedAt).getTime());
   }, [attendance, dateFilter, classFilter, statusFilter, search, students]);
 
-  const paginated = filtered.slice((page - 1) * perPage, page * perPage);
   const totalPages = Math.ceil(filtered.length / perPage);
+  useEffect(() => { setPage(1); }, [dateFilter, classFilter, statusFilter, search]);
+  useEffect(() => { if (page > Math.max(1, totalPages)) setPage(Math.max(1, totalPages)); }, [page, totalPages]);
+  const paginated = filtered.slice((page - 1) * perPage, page * perPage);
 
   const statusColors: Record<string, 'success' | 'danger' | 'warning' | 'info'> = { present: 'success', absent: 'danger', late: 'warning', excused: 'info' };
 
@@ -65,7 +67,7 @@ export const AdminAttendance: React.FC = () => {
           <p className="text-sm text-gray-500">View and manage all attendance records</p>
         </div>
         <div className="flex gap-2">
-          <Button variant="secondary" onClick={exportCSV}><Download size={16} /> Export CSV</Button>
+          <Button variant="secondary" onClick={exportCSV} disabled={filtered.length === 0}><Download size={16} /> Export CSV</Button>
         </div>
       </div>
 
@@ -112,16 +114,16 @@ export const AdminAttendance: React.FC = () => {
                     <td className="px-4 py-3 font-mono text-xs text-gray-500">{student?.studentId}</td>
                     <td className="px-4 py-3 font-medium text-gray-900">{student?.name}</td>
                     <td className="px-4 py-3 text-gray-600">{cls?.name} {student?.section}</td>
-                    <td className="px-4 py-3 text-gray-600">{a.date}</td>
+                    <td className="px-4 py-3 text-gray-600">{new Date(`${a.date}T00:00:00`).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })}</td>
                     <td className="px-4 py-3"><Badge variant={statusColors[a.status]}>{a.status}</Badge></td>
-                    <td className="px-4 py-3 text-gray-500 text-xs hidden lg:table-cell">{new Date(a.markedAt).toLocaleTimeString()}</td>
+                    <td className="px-4 py-3 text-gray-500 text-xs hidden lg:table-cell">{a.markedAt ? new Date(a.markedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }) : "—"}</td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
-        {filtered.length === 0 && <EmptyState icon={<ClipboardCheck size={24} />} title="No attendance records" description="No records found for the selected filters" />}
+        {filtered.length === 0 && <EmptyState icon={<ClipboardCheck size={24} />} title={attendance.length === 0 ? "No attendance has been recorded" : "No matching attendance records"} description={attendance.length === 0 ? "Attendance records will appear after a teacher marks attendance." : "Try changing the date, class, status or search filters."} />}
         <Pagination currentPage={page} totalPages={totalPages} onPageChange={setPage} />
       </Card>
     </div>
