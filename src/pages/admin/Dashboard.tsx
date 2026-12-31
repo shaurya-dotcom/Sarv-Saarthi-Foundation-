@@ -115,7 +115,7 @@ export const AdminDashboard: React.FC = () => {
           </ResponsiveContainer> : <p className="py-16 text-center text-sm text-gray-500">Attendance data will appear after records are marked.</p>}
         </Card>
 
-        {/* Class-wise Attendance */>
+        {/* Class-wise Attendance */}
         <Card className="p-5">
           <h3 className="text-sm font-semibold text-gray-900 mb-4">Class-wise Attendance Today</h3>
           {classAttendance.length > 0 ? <ResponsiveContainer width="100%" height={200}>
@@ -145,7 +145,7 @@ export const AdminDashboard: React.FC = () => {
           </ResponsiveContainer> : <p className="py-12 text-center text-sm text-gray-500">Student distribution will appear when students are enrolled.</p>}
         </Card>
 
-        {/* Students Needing Attention */>
+        {/* Students Needing Attention */}
         <Card className="p-5">
           <div className="flex items-center gap-2 mb-4">
             <AlertTriangle size={16} className="text-yellow-500" />
